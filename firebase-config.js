@@ -7,12 +7,12 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/11.1.0/firebase
  * (Projekteinstellungen -> Deine Apps -> Web-App hinzufügen).
  */
 export const firebaseConfig = {
-  apiKey: "DEIN_FIREBASE_API_KEY",
-  authDomain: "DEIN_PROJEKT.firebaseapp.com",
-  projectId: "DEIN_PROJEKT_ID",
-  storageBucket: "DEIN_PROJEKT.firebasestorage.app",
-  messagingSenderId: "DEINE_SENDER_ID",
-  appId: "DEINE_APP_ID"
+  apiKey: "AIzaSyDzLsNwCtGYlu_eaQLm9DGJfyT8l-pPE3U",
+  authDomain: "camp-gem2pro1.firebaseapp.com",
+  projectId: "camp-gem2pro1",
+  storageBucket: "camp-gem2pro1.firebasestorage.app",
+  messagingSenderId: "334896507936",
+  appId: "1:334896507936:web:0e452358e97f388461e045"
 };
 
 // Prüft, ob bereits echte Firebase-Zugangsdaten eingetragen wurden
