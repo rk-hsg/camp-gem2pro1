@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#005A32" />
+  <title>Campus Commuters · HSG Pendel-Community</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN (kein Build-Step) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            hsg: {
+              50: '#F3F7F4',
+              100: '#E2EFE6',
+              200: '#C4DFCD',
+              300: '#98C7A9',
+              500: '#007A43',
+              600: '#006837',
+              700: '#005A32',
+              800: '#004526',
+              900: '#00321B',
+            },
+          },
+          boxShadow: {
+            card: '0 2px 12px -2px rgba(15, 23, 42, 0.05), 0 1px 3px -1px rgba(15, 23, 42, 0.04)',
+            phone: '0 25px 70px -15px rgba(0, 90, 50, 0.20), 0 10px 25px -10px rgba(15, 23, 42, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Schlanke, dezente Scrollbar innerhalb des Mobile-Containers */
+    .app-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .app-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .app-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 90, 50, 0.16);
+      border-radius: 9999px;
+    }
+
+    /* Sanfte Tab-Übergänge */
+    .tab-panel {
+      display: none;
+      animation: tabFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes tabFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Toast-Animation */
+    #toast-box {
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #toast-box.toast-hidden {
+      opacity: 0;
+      transform: translate(-50%, 14px) scale(0.96);
+      pointer-events: none;
+    }
+    #toast-box.toast-visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-100 via-[#EEF4F0] to-slate-200/90 text-slate-900 font-sans antialiased min-h-[100dvh] flex items-center justify-center sm:py-6 sm:px-4">
+
+  <!-- Zentrierter Mobile-App-Container (max. 430px auf Desktop, Vollbild auf Mobile) -->
+  <div class="w-full sm:max-w-[430px] h-[100dvh] sm:h-[850px] sm:max-h-[92vh] bg-[#F8FAF9] sm:rounded-[2.5rem] sm:shadow-phone sm:border-[6px] sm:border-slate-900/90 flex flex-col overflow-hidden relative">
+
+    <!-- Top App Header -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-5 pt-4 pb-3.5 shrink-0 z-20">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Logo + Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Individuelles SVG-Logo: Stilisierte Zug-Weiche / Y-Verbindung -->
+          <div class="w-10 h-10 rounded-2xl bg-hsg-50 border border-hsg-200/80 flex items-center justify-center shrink-0 shadow-sm">
+            <svg viewBox="0 0 36 36" fill="none" class="w-7 h-7" aria-hidden="true">
+              <!-- Grauer Nebengleis-Strang -->
+              <path d="M9 8.5C9 14.5 18 16 18 22.5V29" stroke="#94A3B8" stroke-width="2.8" stroke-linecap="round" />
+              <!-- Grüner HSG-Hauptstrang (Weiche verbindet zwei Wege) -->
+              <path d="M27 8.5C27 14.5 18 16 18 22.5V29" stroke="#005A32" stroke-width="3" stroke-linecap="round" />
+              <!-- Knotenpunkte (Bahnhöfe / Begegnungspunkt) -->
+              <circle cx="9" cy="8.5" r="2.7" fill="#64748B" />
+              <circle cx="27" cy="8.5" r="2.7" fill="#006837" />
+              <circle cx="18" cy="20.5" r="3.2" fill="#005A32" stroke="#F3F7F4" stroke-width="1.5" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-[15px] font-extrabold tracking-tight text-slate-900 truncate">Campus Commuters</h1>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-hsg-50 text-hsg-700 border border-hsg-200/70">HSG</span>
+            </div>
+            <p class="text-[11.5px] text-slate-500 font-medium truncate">Aus Pendelzeit wird gemeinsame Zeit.</p>
+          </div>
+        </div>
+
+        <!-- Live-Status & Profil-Quicklink -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="connection-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-hsg-50 border border-hsg-200/70 text-[11px] font-semibold text-hsg-700" title="Datenbank-Status">
+            <span id="connection-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="connection-label">Live</span>
+          </div>
+          <button id="header-avatar-btn" type="button" aria-label="Zum Profil" class="w-9 h-9 rounded-full bg-hsg-700 text-white text-xs font-bold flex items-center justify-center shadow-sm hover:bg-hsg-600 active:scale-95 transition">
+            LB
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hinweis-Banner für lokalen Demo-Modus (nur sichtbar, wenn Firebase-Config noch nicht eingetragen ist) -->
+    <div id="demo-banner" class="hidden bg-amber-50 border-b border-amber-200/80 px-4 py-2 text-[11.5px] text-amber-900 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <i data-lucide="info" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+        <span class="truncate"><strong>Demo-Modus:</strong> Trage deine Keys in <code class="font-mono text-[10.5px] bg-amber-100 px-1 rounded">firebase-config.js</code> ein.</span>
+      </div>
+      <button id="dismiss-demo-banner" type="button" class="text-amber-700 hover:text-amber-950 font-semibold text-xs shrink-0">OK</button>
+    </div>
+
+    <!-- Scrollbarer Hauptbereich -->
+    <main id="app-main" class="flex-1 overflow-y-auto app-scroll px-4 pt-4 pb-28">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: HEUTE (Live-Zug-Matching)                          -->
+      <!-- ========================================================= -->
+      <section id="view-heute" class="tab-panel active space-y-4">
+
+        <!-- Hero-Verbindungskarte -->
+        <div class="bg-gradient-to-br from-hsg-700 via-hsg-700 to-hsg-900 rounded-3xl p-5 text-white shadow-lg shadow-hsg-700/20 relative overflow-hidden">
+          <!-- Dezentes dekoratives Schienen-Muster -->
+          <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="absolute -right-2 -bottom-10 w-24 h-24 rounded-full bg-white/5 pointer-events-none"></div>
+
+          <div class="flex items-center justify-between gap-2 mb-4 relative z-10">
+            <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm px-2.5 py-1 rounded-full text-xs font-semibold">
+              <i data-lucide="train-front" class="w-3.5 h-3.5"></i>
+              <span>IC 1 · Direkte Verbindung</span>
+            </div>
+            <span class="text-xs text-emerald-100/90 font-medium">ca. 65 Min.</span>
+          </div>
+
+          <!-- Abfahrt -> Ankunft -->
+          <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 mb-4 relative z-10">
+            <div>
+              <div class="text-2xl font-extrabold tracking-tight leading-none">07:07</div>
+              <div class="text-xs text-emerald-100/90 font-medium mt-1">Zürich HB</div>
+            </div>
+
+            <div class="flex flex-col items-center px-2">
+              <div class="flex items-center gap-1 text-emerald-200/80">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+                <span class="w-10 border-t border-dashed border-emerald-200/60"></span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 -ml-1"></i>
+              </div>
+              <span class="text-[10px] text-emerald-200/80 font-medium mt-0.5">via Winterthur</span>
+            </div>
+
+            <div class="text-right">
+              <div class="text-2xl font-extrabold tracking-tight leading-none">08:12</div>
+              <div class="text-xs text-emerald-100/90 font-medium mt-1">St. Gallen</div>
+            </div>
+          </div>
+
+          <!-- Treffpunkt-Box -->
+          <div class="bg-white/12 backdrop-blur-sm border border-white/15 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 mb-4 relative z-10">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <i data-lucide="map-pin" class="w-4 h-4 text-emerald-100"></i>
+              </div>
+              <div>
+                <div class="text-[10.5px] uppercase tracking-wider text-emerald-200 font-semibold">Treffpunkt im Zug</div>
+                <div class="text-sm font-bold text-white">Wagen 7, Oberdeck</div>
+              </div>
+            </div>
+            <span id="my-board-status-badge" class="hidden text-[11px] font-bold bg-emerald-400/25 text-emerald-100 border border-emerald-300/30 px-2.5 py-1 rounded-full">
+              An Bord
+            </span>
+          </div>
+
+          <!-- Interaktiver Action-Button -->
+          <button id="toggle-checkin-btn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-white text-hsg-800 font-bold text-sm shadow-md hover:bg-hsg-50 active:scale-[0.985] transition flex items-center justify-center gap-2 relative z-10">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-hsg-700"></i>
+            <span id="toggle-checkin-label">Zum Lernen dazusetzen</span>
+          </button>
+        </div>
+
+        <!-- Live-Zähler nach Absicht -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-card">
+            <div class="flex items-center justify-between mb-1">
+              <span class="w-7 h-7 rounded-xl bg-hsg-50 text-hsg-700 flex items-center justify-center">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+              </span>
+              <span id="count-lernen" class="text-xl font-extrabold text-slate-900">0</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-600">Lernen</div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-card">
+            <div class="flex items-center justify-between mb-1">
+              <span class="w-7 h-7 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              </span>
+              <span id="count-reden" class="text-xl font-extrabold text-slate-900">0</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-600">Reden</div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-card">
+            <div class="flex items-center justify-between mb-1">
+              <span class="w-7 h-7 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+                <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+              </span>
+              <span id="count-mitfahren" class="text-xl font-extrabold text-slate-900">0</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-600">Mitfahren</div>
+          </div>
+        </div>
+
+        <!-- Teilnehmer-Liste aus Firestore -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-slate-900">Heute im IC 1 an Bord</h2>
+              <span id="total-onboard-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-hsg-100 text-hsg-800">0</span>
+            </div>
+            <button id="quick-change-intent-btn" type="button" class="text-xs font-semibold text-hsg-700 hover:text-hsg-800 flex items-center gap-1 transition">
+              <span>Absicht ändern</span>
+              <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
+            </button>
+          </div>
+
+          <div id="passengers-list" class="space-y-2.5">
+            <!-- Dynamisch befüllt durch app.js -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 text-center text-xs text-slate-500">
+              Lade Live-Teilnehmende...
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: STRECKE (Streckengruppe Zürich – St. Gallen)       -->
+      <!-- ========================================================= -->
+      <section id="view-strecke" class="tab-panel space-y-4">
+
+        <!-- Strecken-Header -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-hsg-700 bg-hsg-50 px-2.5 py-1 rounded-full border border-hsg-200/70 mb-2">
+                <i data-lucide="route" class="w-3 h-3"></i>
+                Streckengruppe
+              </span>
+              <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Zürich – St. Gallen</h2>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-hsg-50 border border-hsg-200/70 flex items-center justify-center text-hsg-700 shrink-0">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="mt-3.5 pt-3.5 border-t border-slate-100 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-slate-600">
+            <span class="inline-flex items-center gap-1 text-slate-800">
+              <span class="w-1.5 h-1.5 rounded-full bg-hsg-600"></span>
+              <span id="route-stat-members">38</span> Mitglieder
+            </span>
+            <span class="text-slate-300">·</span>
+            <span class="text-hsg-700"><span id="route-stat-learn">11</span> im Lernzug</span>
+            <span class="text-slate-300">·</span>
+            <span>3 Hosts</span>
+          </div>
+        </div>
+
+        <!-- Ritual-Karte -->
+        <div class="bg-hsg-50 rounded-3xl p-5 border border-hsg-200/90 shadow-card relative overflow-hidden">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-hsg-800 bg-white px-2.5 py-1 rounded-full border border-hsg-200/80 shadow-xs">
+              <i data-lucide="sparkles" class="w-3 h-3 text-hsg-600"></i>
+              Wöchentliches Ritual
+            </span>
+            <span class="text-[11px] font-semibold text-hsg-700">Wagen 7</span>
+          </div>
+
+          <h3 class="text-[15.5px] font-extrabold text-slate-900 leading-snug">
+            Lernzug · Dienstag 07:07 · Wagen 7
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed mt-1.5">
+            Ruhig lernen, 10 Min. Pause in Wil. Einsteigen in Zürich HB oder Winterthur.
+          </p>
+
+          <div class="mt-3.5 pt-3 border-t border-hsg-200/70 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full bg-hsg-700 text-white text-[11px] font-bold flex items-center justify-center">MK</div>
+              <div class="text-xs">
+                <span class="font-bold text-slate-900">Mara K.</span>
+                <span class="text-slate-500"> · Strecken-Host</span>
+              </div>
+            </div>
+            <span class="text-[10.5px] font-bold text-hsg-700 bg-hsg-100 px-2 py-0.5 rounded-full">Jeden Dienstag</span>
+          </div>
+        </div>
+
+        <!-- Nächster Stammtisch (Interaktiv) -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200/70">
+              <i data-lucide="coffee" class="w-3 h-3"></i>
+              Nächster Stammtisch
+            </span>
+            <span id="stammtisch-summary" class="text-[11.5px] font-semibold text-slate-500">0 zugesagt · 0 vielleicht</span>
+          </div>
+
+          <h3 class="text-[15px] font-extrabold text-slate-900 mt-1">
+            Do, 27. Nov · 17:15
+          </h3>
+          <p class="text-xs text-slate-600 flex items-center gap-1.5 mt-1">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-hsg-600 shrink-0"></i>
+            <span>Bahnhof St. Gallen, Gleis 3 (vor dem Kiosk)</span>
+          </p>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-4">
+            <button id="rsvp-going-btn" type="button" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:border-hsg-300 hover:bg-hsg-50 active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Ich komme</span>
+            </button>
+            <button id="rsvp-maybe-btn" type="button" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:border-amber-300 hover:bg-amber-50 active:scale-[0.98] transition flex items-center justify-center gap-1.5">
+              <i data-lucide="help-circle" class="w-4 h-4"></i>
+              <span>Vielleicht</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Echtzeit-Streckenchat -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-card overflow-hidden flex flex-col">
+          <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-xl bg-hsg-50 text-hsg-700 flex items-center justify-center">
+                <i data-lucide="messages-square" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 leading-tight">Streckenchat</h3>
+                <p class="text-[11px] text-slate-500">Zürich HB ↔ St. Gallen</p>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[10.5px] font-semibold text-hsg-700 bg-hsg-50 px-2 py-0.5 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              Echtzeit
+            </span>
+          </div>
+
+          <!-- Nachrichtenliste -->
+          <div id="chat-messages" class="p-4 space-y-3 h-72 overflow-y-auto app-scroll bg-[#FAFBF9]">
+            <div class="text-center text-xs text-slate-400 py-8">Lade Nachrichten...</div>
+          </div>
+
+          <!-- Eingabefeld -->
+          <form id="chat-form" class="p-3 border-t border-slate-100 bg-white flex items-center gap-2">
+            <input
+              id="chat-input"
+              type="text"
+              maxlength="280"
+              placeholder="Nachricht an die Strecke schreiben..."
+              autocomplete="off"
+              class="flex-1 bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-hsg-500 rounded-2xl px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition"
+            />
+            <button
+              type="submit"
+              aria-label="Nachricht senden"
+              class="w-10 h-10 rounded-2xl bg-hsg-700 text-white flex items-center justify-center shadow-sm hover:bg-hsg-600 active:scale-95 transition shrink-0"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: PROFIL (Mein Pendelprofil)                         -->
+      <!-- ========================================================= -->
+      <section id="view-profil" class="tab-panel space-y-4">
+        <form id="profile-form" class="space-y-4">
+
+          <!-- Nutzer-Header-Karte -->
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+            <div class="flex items-center gap-3.5 mb-4">
+              <div id="profile-avatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-hsg-600 to-hsg-800 text-white text-lg font-extrabold flex items-center justify-center shadow-md shadow-hsg-700/20 shrink-0">
+                LB
+              </div>
+              <div class="min-w-0">
+                <h2 id="profile-display-name" class="text-base font-extrabold text-slate-900 truncate">Lea B.</h2>
+                <p id="profile-display-study" class="text-xs text-slate-500 font-medium truncate">BWL, 3. Semester</p>
+                <div class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-hsg-50 border border-hsg-200/80 text-[10.5px] font-bold text-hsg-700">
+                  <i data-lucide="badge-check" class="w-3.5 h-3.5 text-hsg-600"></i>
+                  <span>HSG-Login bestätigt</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Editierbare Felder für den Prototyp -->
+            <div class="pt-3.5 border-t border-slate-100 space-y-3">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="input-name" class="block text-[11px] font-bold text-slate-600 mb-1">Anzeigename</label>
+                  <input
+                    id="input-name"
+                    type="text"
+                    required
+                    maxlength="32"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-hsg-600 px-3 py-2 text-xs font-semibold text-slate-900 outline-none transition"
+                  />
+                </div>
+                <div>
+                  <label for="input-study" class="block text-[11px] font-bold text-slate-600 mb-1">Studiengang &amp; Sem.</label>
+                  <input
+                    id="input-study"
+                    type="text"
+                    required
+                    maxlength="40"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-hsg-600 px-3 py-2 text-xs font-semibold text-slate-900 outline-none transition"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="input-station" class="block text-[11px] font-bold text-slate-600 mb-1">Mein Einstiegsbahnhof</label>
+                <select
+                  id="input-station"
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-hsg-600 px-3 py-2 text-xs font-semibold text-slate-900 outline-none transition"
+                >
+                  <option value="Zürich HB">Zürich HB</option>
+                  <option value="Zürich Flughafen">Zürich Flughafen</option>
+                  <option value="Winterthur">Winterthur</option>
+                  <option value="Wil">Wil</option>
+                  <option value="Gossau SG">Gossau SG</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Strecke & Pendeltage -->
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card space-y-4">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-xl bg-hsg-50 text-hsg-700 flex items-center justify-center">
+                <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900">Strecke &amp; Pendeltage</h3>
+            </div>
+
+            <div>
+              <label for="input-route" class="block text-[11px] font-bold text-slate-600 mb-1">Meine Stammstrecke</label>
+              <select
+                id="input-route"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-hsg-600 px-3 py-2.5 text-xs font-semibold text-slate-900 outline-none transition"
+              >
+                <option value="Zürich HB → St. Gallen (HSG)">Zürich HB → St. Gallen (HSG)</option>
+                <option value="Winterthur → St. Gallen (HSG)">Winterthur → St. Gallen (HSG)</option>
+                <option value="Zürich Flughafen → St. Gallen (HSG)">Zürich Flughafen → St. Gallen (HSG)</option>
+              </select>
+            </div>
+
+            <!-- Wochentags-Buttons -->
+            <div>
+              <span class="block text-[11px] font-bold text-slate-600 mb-2">Typische Pendeltage</span>
+              <div id="weekday-selector" class="grid grid-cols-5 gap-2">
+                <button type="button" data-day="Mo" class="day-btn py-2.5 rounded-xl text-xs font-bold border transition">Mo</button>
+                <button type="button" data-day="Di" class="day-btn py-2.5 rounded-xl text-xs font-bold border transition">Di</button>
+                <button type="button" data-day="Mi" class="day-btn py-2.5 rounded-xl text-xs font-bold border transition">Mi</button>
+                <button type="button" data-day="Do" class="day-btn py-2.5 rounded-xl text-xs font-bold border transition">Do</button>
+                <button type="button" data-day="Fr" class="day-btn py-2.5 rounded-xl text-xs font-bold border transition">Fr</button>
+              </div>
+            </div>
+
+            <!-- Hin- & Rückfahrtszeit -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-hsg-50/80 border border-hsg-200/70 rounded-2xl p-3">
+                <label for="input-time-out" class="block text-[10.5px] font-bold uppercase tracking-wider text-hsg-700 mb-1">Hin</label>
+                <input
+                  id="input-time-out"
+                  type="time"
+                  value="07:07"
+                  class="w-full bg-transparent text-sm font-extrabold text-slate-900 outline-none"
+                />
+              </div>
+              <div class="bg-hsg-50/80 border border-hsg-200/70 rounded-2xl p-3">
+                <label for="input-time-back" class="block text-[10.5px] font-bold uppercase tracking-wider text-hsg-700 mb-1">Zurück</label>
+                <input
+                  id="input-time-back"
+                  type="time"
+                  value="16:53"
+                  class="w-full bg-transparent text-sm font-extrabold text-slate-900 outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Meine Absicht im Zug (Radio-Auswahl) -->
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card space-y-3">
+            <div class="flex items-center gap-2 mb-1">
+              <div class="w-7 h-7 rounded-xl bg-hsg-50 text-hsg-700 flex items-center justify-center">
+                <i data-lucide="compass" class="w-4 h-4"></i>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900">Meine Absicht im Zug</h3>
+            </div>
+
+            <!-- Option 1: Lernen -->
+            <label class="intent-option block cursor-pointer">
+              <input type="radio" name="intent" value="lernen" class="sr-only peer" />
+              <div class="rounded-2xl border border-slate-200 p-3.5 flex items-start gap-3 transition hover:border-hsg-300 peer-checked:border-hsg-700 peer-checked:bg-hsg-50/80 peer-checked:ring-1 peer-checked:ring-hsg-700">
+                <div class="w-9 h-9 rounded-xl bg-hsg-100 text-hsg-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="book-open" class="w-4 h-4"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-extrabold text-slate-900">Lernen</div>
+                  <div class="text-[11.5px] text-slate-500 mt-0.5">Ruhig, mit Unterlagen, gern zu zweit</div>
+                </div>
+                <div class="w-4 h-4 rounded-full border-2 border-slate-300 peer-checked:border-hsg-700 flex items-center justify-center mt-1 shrink-0 radio-dot">
+                  <span class="w-2 h-2 rounded-full bg-hsg-700 scale-0 transition-transform"></span>
+                </div>
+              </div>
+            </label>
+
+            <!-- Option 2: Reden -->
+            <label class="intent-option block cursor-pointer">
+              <input type="radio" name="intent" value="reden" class="sr-only peer" />
+              <div class="rounded-2xl border border-slate-200 p-3.5 flex items-start gap-3 transition hover:border-hsg-300 peer-checked:border-hsg-700 peer-checked:bg-hsg-50/80 peer-checked:ring-1 peer-checked:ring-hsg-700">
+                <div class="w-9 h-9 rounded-xl bg-amber-100/80 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-extrabold text-slate-900">Reden</div>
+                  <div class="text-[11.5px] text-slate-500 mt-0.5">Leute kennenlernen, Austausch</div>
+                </div>
+                <div class="w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center mt-1 shrink-0 radio-dot">
+                  <span class="w-2 h-2 rounded-full bg-hsg-700 scale-0 transition-transform"></span>
+                </div>
+              </div>
+            </label>
+
+            <!-- Option 3: Nur mitfahren -->
+            <label class="intent-option block cursor-pointer">
+              <input type="radio" name="intent" value="mitfahren" class="sr-only peer" />
+              <div class="rounded-2xl border border-slate-200 p-3.5 flex items-start gap-3 transition hover:border-hsg-300 peer-checked:border-hsg-700 peer-checked:bg-hsg-50/80 peer-checked:ring-1 peer-checked:ring-hsg-700">
+                <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 mt-0.5">
+                  <i data-lucide="eye-off" class="w-4 h-4"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-extrabold text-slate-900">Nur mitfahren</div>
+                  <div class="text-[11.5px] text-slate-500 mt-0.5">Ich bin da, aber für mich – nicht sichtbar</div>
+                </div>
+                <div class="w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center mt-1 shrink-0 radio-dot">
+                  <span class="w-2 h-2 rounded-full bg-hsg-700 scale-0 transition-transform"></span>
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Speichern-Button -->
+          <button
+            id="save-profile-btn"
+            type="submit"
+            class="w-full py-3.5 px-5 rounded-2xl bg-hsg-700 text-white font-bold text-sm shadow-md shadow-hsg-700/20 hover:bg-hsg-600 active:scale-[0.985] transition flex items-center justify-center gap-2"
+          >
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Profil &amp; Status speichern</span>
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Toast-Benachrichtigung -->
+    <div id="toast-box" role="status" aria-live="polite" class="toast-hidden absolute bottom-24 left-1/2 z-40 w-[calc(100%-2.5rem)] max-w-[360px] bg-slate-900/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-semibold">
+      <span class="w-6 h-6 rounded-full bg-hsg-600 flex items-center justify-center shrink-0">
+        <i data-lucide="check" class="w-3.5 h-3.5 text-white"></i>
+      </span>
+      <span id="toast-message" class="leading-snug">Gespeichert!</span>
+    </div>
+
+    <!-- Fixierte Bottom-Navigation (Exakt 3 Tabs) -->
+    <nav aria-label="Hauptnavigation" class="absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 pt-2 pb-5 sm:pb-4 z-30">
+      <div class="grid grid-cols-3 gap-1">
+        <button type="button" data-tab="heute" class="nav-btn active flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition">
+          <span class="nav-pill px-4 py-1 rounded-full transition flex items-center justify-center">
+            <i data-lucide="train-front" class="w-5 h-5"></i>
+          </span>
+          <span class="text-[11px] font-bold">Heute</span>
+        </button>
+
+        <button type="button" data-tab="strecke" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition">
+          <span class="nav-pill px-4 py-1 rounded-full transition flex items-center justify-center">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </span>
+          <span class="text-[11px] font-semibold">Strecke</span>
+        </button>
+
+        <button type="button" data-tab="profil" class="nav-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition">
+          <span class="nav-pill px-4 py-1 rounded-full transition flex items-center justify-center">
+            <i data-lucide="user-circle" class="w-5 h-5"></i>
+          </span>
+          <span class="text-[11px] font-semibold">Profil</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- CSS-Zusatz für aktive Navigation & Radio-Punkte -->
+  <style>
+    .nav-btn {
+      color: #64748b;
+    }
+    .nav-btn:hover {
+      color: #005A32;
+    }
+    .nav-btn.active {
+      color: #005A32;
+    }
+    .nav-btn.active .nav-pill {
+      background-color: #E2EFE6;
+    }
+    .intent-option input:checked + div .radio-dot {
+      border-color: #005A32;
+    }
+    .intent-option input:checked + div .radio-dot span {
+      transform: scale(1);
+    }
+  </style>
+
+  <!-- Hauptlogik als ES-Modul -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
